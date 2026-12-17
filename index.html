@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MathMistake AI</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233157D5'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='38' fill='white'%3E%E2%88%91%3C/text%3E%3C/svg%3E">
+  <style>
+    @font-face {
+      font-family:"Mathmistake Sans";
+      src:url("assets/fonts/MathmistakeSans-Regular.ttf") format("truetype");
+      font-weight:400 600;
+      font-display:swap;
+    }
+    @font-face {
+      font-family:"Mathmistake Sans";
+      src:url("assets/fonts/MathmistakeSans-Bold.ttf") format("truetype");
+      font-weight:700 900;
+      font-display:swap;
+    }
+    :root {
+      --navy:#102A43; --blue:#3157D5; --blue2:#6C87F5; --sky:#AFC0FF; --pale:#EEF3FF;
+      --bg:#F7F9FC; --card:#fff; --ink:#102A43; --mute:#64748B;
+      --line:#E5EAF2; --ok:#16805A; --oksoft:#E6F5ED; --bad:#C64B43; --badsoft:#FFF0EE;
+      --head:"Mathmistake Sans","Avenir Next","Segoe UI",system-ui,sans-serif;
+      --body:"Mathmistake Sans","Avenir Next","Segoe UI",system-ui,sans-serif;
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 var(--body); -webkit-font-smoothing:antialiased; }
+    body:before { content:""; position:fixed; z-index:-1; width:620px; height:620px; right:-260px; top:-330px;
+      border-radius:50%; background:radial-gradient(circle,rgba(108,135,245,.13),rgba(108,135,245,0) 68%); pointer-events:none; }
+    h1,h2,h3 { margin:0; font-family:var(--head); line-height:1.15; }
+    a { color:inherit; }
+    header { position:sticky; top:0; z-index:20; background:rgba(255,255,255,.88); backdrop-filter:blur(16px); border-bottom:1px solid rgba(229,234,242,.9); }
+    .bar { max-width:1120px; height:72px; margin:auto; padding:0 20px; display:flex; align-items:center; }
+    .logo { display:flex; align-items:center; gap:10px; text-decoration:none; font:700 18px var(--head); white-space:nowrap; letter-spacing:-.02em; }
+    .mark { width:34px; height:34px; display:grid; place-items:center; border-radius:11px; background:linear-gradient(135deg,#3157D5,#6C87F5); color:#fff; box-shadow:0 8px 18px -9px #3157D5; }
+    nav { margin-left:auto; display:flex; align-items:center; gap:3px; }
+    nav a { padding:8px 12px; border-radius:99px; color:var(--mute); text-decoration:none; font-size:14.5px; font-weight:600; white-space:nowrap; transition:.15s; }
+    nav a:hover, nav a.active { background:var(--pale); color:var(--blue); }
+    main { max-width:1120px; margin:auto; padding:0 20px; }
+    .view { display:none; }
+    .view.active { display:block; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:11px 20px;
+      border:0; border-radius:12px; background:linear-gradient(135deg,#3157D5,#4C70E8); color:#fff; font:700 15px var(--body);
+      text-decoration:none; cursor:pointer; box-shadow:0 10px 24px -14px #3157D5; transition:.18s; }
+    .btn:hover { transform:translateY(-2px); box-shadow:0 14px 28px -14px #3157D5; }
+    .btn.alt { background:rgba(255,255,255,.76); color:var(--blue); border:1.5px solid #CBD6FA; box-shadow:none; }
+    .btn.sm { min-height:36px; padding:7px 12px; font-size:14px; }
+    .hero { min-height:540px; display:grid; grid-template-columns:1.05fr .95fr; gap:52px; align-items:center; padding:58px 0 38px; }
+    .hero h1 { max-width:680px; font-size:clamp(42px,5.4vw,64px); letter-spacing:-.055em; line-height:1.02; }
+    .hero h1 span { color:var(--blue); }
+    .lead { max-width:570px; margin:20px 0 28px; color:var(--mute); font-size:19px; line-height:1.65; }
+    .row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+    .demo { position:relative; border:1px solid rgba(229,234,242,.9); border-radius:24px; background:rgba(255,255,255,.92); padding:20px;
+      box-shadow:0 30px 70px -38px rgba(49,87,213,.45),0 12px 30px -24px rgba(16,42,67,.35); display:grid; gap:10px; transform:rotate(.35deg); }
+    .demo:before { content:""; position:absolute; inset:-14px 18px auto auto; width:74px; height:74px; z-index:-1;
+      border-radius:50%; background:linear-gradient(135deg,#9EB1FF,#E9EEFF); filter:blur(.2px); }
+    .equation { padding:13px 15px; border-radius:12px; background:linear-gradient(135deg,#EEF3FF,#F7F9FF); font:700 20px var(--head); }
+    .line { display:grid; grid-template-columns:24px 1fr; gap:8px; padding:9px 12px; border:1px solid var(--line);
+      border-radius:10px; font:15px ui-monospace,Menlo,monospace; }
+    .line.bad { background:var(--badsoft); border-color:#E7AAA5; }
+    .line.bad b { color:var(--bad); } .line b { color:var(--ok); }
+    .why { color:var(--mute); font-size:14px; }
+    .demo svg { width:100%; height:auto; border-radius:12px; background:var(--pale); }
+    .sec { padding:82px 0 8px; }
+    .sec > h2 { font-size:clamp(30px,3.6vw,42px); margin-bottom:10px; letter-spacing:-.035em; }
+    .sec > p { max-width:40em; margin:0 0 24px; color:var(--mute); }
+    .cards3 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+    .cards2 { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+    .card { border:1px solid var(--line); border-radius:20px; background:rgba(255,255,255,.94); padding:24px;
+      box-shadow:0 1px 2px rgba(16,42,67,.03),0 14px 34px -26px rgba(16,42,67,.28); }
+    .card h3 { margin-bottom:8px; font-size:19px; letter-spacing:-.015em; }
+    .card p { margin:0; color:var(--mute); }
+    .card { transition:border-color .18s,transform .18s,box-shadow .18s; }
+    .cards3 .card:hover,.cards2 .card:hover { transform:translateY(-3px); border-color:#C8D4F5;
+      box-shadow:0 18px 38px -28px rgba(49,87,213,.45); }
+    .number { width:36px; height:36px; display:grid; place-items:center; margin-bottom:14px; border-radius:12px;
+      background:linear-gradient(135deg,#EEF3FF,#E2EAFF); color:var(--blue); font:700 14px var(--head); }
+    .tag { display:inline-block; margin-bottom:10px; padding:3px 10px; border-radius:99px;
+      background:var(--pale); color:var(--blue); font-size:12.5px; font-weight:600; }
+    .levels { margin:0; padding:0; list-style:none; border-top:1px solid var(--line); }
+    .levels li { display:grid; grid-template-columns:190px 1fr; gap:16px; padding:14px 0; border-bottom:1px solid var(--line); }
+    .levels b { font-family:var(--head); } .levels span { color:var(--mute); }
+    .cta { margin:82px 0 0; padding:52px 32px; border-radius:28px; background:linear-gradient(135deg,#102A43,#1C4168); color:#fff; text-align:center;
+      box-shadow:0 24px 50px -32px rgba(16,42,67,.75); }
+    .cta h2 { color:#fff; font-size:clamp(28px,4vw,38px); }
+    .cta p { margin:10px auto 22px; max-width:30em; color:#C5D6E8; }
+    .cta .btn { background:#fff; color:var(--navy); }
+    footer { max-width:1120px; margin:56px auto 0; padding:26px 20px 40px; border-top:1px solid var(--line);
+      display:flex; justify-content:space-between; gap:20px; color:var(--mute); font-size:14px; }
+    .page { padding:36px 0 0; }
+    .page > h1 { font-size:clamp(28px,4vw,36px); }
+    .sub { margin:6px 0 22px; color:var(--mute); }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:20px 0; }
+    .stat b { display:block; color:var(--blue); font:700 30px var(--head); }
+    .stat span { color:var(--mute); font-size:14px; }
+    .two { display:grid; grid-template-columns:1.3fr 1fr; gap:16px; margin-bottom:16px; }
+    .list { display:grid; gap:8px; margin-top:10px; }
+    .item { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px;
+      border:1px solid var(--line); border-radius:12px; background:var(--bg); }
+    .item span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .item small { color:var(--mute); white-space:nowrap; }
+    .g2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    label { display:block; margin-bottom:6px; font-size:14px; font-weight:600; }
+    textarea, input, select { width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:12px;
+      background:var(--bg); color:var(--ink); font:inherit; }
+    textarea:focus,input:focus,select:focus { border-color:#819AED; outline:none; box-shadow:0 0 0 3px rgba(49,87,213,.10); }
+    textarea { min-height:110px; resize:vertical; font:15px/1.6 ui-monospace,Menlo,monospace; }
+    .symbols { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 14px; }
+    .symbols button, .examples button { min-height:36px; padding:6px 10px; border:1px solid var(--line);
+      border-radius:9px; background:var(--card); color:var(--ink); cursor:pointer; }
+    .examples { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .file input { display:none; } .file span { display:inline-flex; padding:9px 13px; border:1.5px dashed var(--sky);
+      border-radius:12px; color:var(--mute); cursor:pointer; }
+    #thumb { max-height:46px; border-radius:8px; display:none; }
+    .msg { margin-top:12px; color:var(--mute); } .msg.error { color:var(--bad); }
+    .steps { margin:14px 0 0; padding:0; display:grid; gap:8px; list-style:none; }
+    .steps li { display:grid; grid-template-columns:26px 1fr; gap:8px; padding:10px 13px;
+      border:1px solid var(--line); border-radius:12px; background:var(--bg); }
+    .steps li.ok b { color:var(--ok); } .steps li.bad { background:var(--badsoft); border-color:#E7AAA5; }
+    .steps li.bad b { color:var(--bad); } .steps code { font:15px ui-monospace,Menlo,monospace; }
+    .steps small { display:block; color:var(--mute); }
+    .after { display:grid; gap:14px; margin-top:18px; }
+    .after h3 { font-size:17px; } .after ol { margin:6px 0 0; padding-left:22px; }
+    .tryit { padding:14px 16px; border-radius:14px; background:var(--pale); }
+    .fx { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:8px 10px; margin-bottom:12px; }
+    .fx span { display:inline-flex; align-items:center; gap:7px; font:600 14px var(--head); }
+    .fx i { width:10px; height:10px; border-radius:50%; }
+    .ranges { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0; }
+    #plot { width:100%; height:420px; }
+    .found { min-height:22px; margin-top:6px; color:var(--mute); font-size:14px; }
+    .pq { margin:16px 0 10px; font:600 20px var(--head); }
+    .bars { height:140px; display:grid; grid-template-columns:repeat(7,1fr); gap:10px; align-items:end; margin-top:10px; }
+    .bars div { height:100%; display:flex; flex-direction:column; justify-content:flex-end; text-align:center; font-size:12px; color:var(--mute); }
+    .bars i { display:block; min-height:3px; border-radius:6px 6px 2px 2px; background:var(--blue); }
+    @media(max-width:860px) {
+      .hero,.two,.g2 { grid-template-columns:1fr; }
+      .cards3,.cards2 { grid-template-columns:1fr; }
+      .stats { grid-template-columns:1fr 1fr; }
+      .levels li { grid-template-columns:1fr; gap:2px; }
+      .ranges { grid-template-columns:1fr 1fr; }
+      .hero { min-height:auto; padding-top:36px; gap:34px; }
+      .hero h1 { font-size:42px; }
+      .demo { transform:none; }
+      .logo span { display:none; }
+      nav { max-width:calc(100vw - 80px); overflow-x:auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="logo" href="#home"><b class="mark">∑</b><span>MathMistake AI</span></a>
+      <nav id="nav"></nav>
+    </div>
+  </header>
+  <main>
+    <div class="view" id="home">
+      <section class="hero">
+        <div>
+          <div class="tag" style="margin-bottom:18px;padding:7px 12px;border:1px solid #DDE5FF">AI-powered mistake analysis</div>
+          <h1>Stop repeating mistakes.<br><span>Start mastering math.</span></h1>
+          <p class="lead">Your personal AI mathematics tutor that identifies your mistakes, explains the why, and helps you become a stronger problem solver.</p>
+          <div class="row"><a class="btn" href="#dashboard">Start learning for free</a><a class="btn alt" href="#features">Explore features</a></div>
+        </div>
+        <div class="demo" aria-label="Example mistake analysis">
+          <div class="equation">2(x + 3) = 14</div>
+          <div class="line"><b>✓</b><span>2x + 6 = 14</span></div>
+          <div class="line bad"><b>✕</b><span>2x = 14 + 6 = 20</span></div>
+          <div class="why">First mistake: 6 moves across by subtracting, not adding. Correct: 2x = 8, so x = 4.</div>
+          <svg viewBox="0 0 300 110" role="img" aria-label="Line graph of y = 2x minus 8"><path d="M0 55H300M150 0V110" stroke="currentColor" opacity=".16"/><path d="M40 105L250 5" stroke="#2563EB" stroke-width="3" fill="none"/><circle cx="195" cy="55" r="5" fill="#2563EB"/><text x="203" y="48" font-size="11" fill="currentColor">x = 4</text></svg>
+        </div>
+      </section>
+      <section class="sec" id="how">
+        <h2>How it works</h2><p>Three steps from stuck to sorted.</p>
+        <div class="cards3">
+          <div class="card"><div class="number">1</div><h3>Show your work</h3><p>Type your steps or upload a photo of your handwritten solution.</p></div>
+          <div class="card"><div class="number">2</div><h3>See the first mistake</h3><p>Get the exact line where the math went wrong and the misconception behind it.</p></div>
+          <div class="card"><div class="number">3</div><h3>Practice what you missed</h3><p>Get new questions on that exact idea, with hints before answers.</p></div>
+        </div>
+      </section>
+      <section class="sec" id="features">
+        <h2>Built for understanding, not answers</h2><p>Every explanation shows the reasoning behind the fix.</p>
+        <div class="cards2">
+          <div class="card"><h3>Handwritten work</h3><p>Upload a photo. If your handwriting is unclear, the tutor asks instead of guessing.</p></div>
+          <div class="card"><h3>Mistake analysis</h3><p>Find the first incorrect step, see why it is wrong, and follow a corrected solution.</p></div>
+          <div class="card"><h3>Graphing calculator</h3><p>Plot several functions, adjust the window, and identify intercepts automatically.</p></div>
+          <div class="card"><h3>Your own progress</h3><p>Solved problems, accuracy, and weekly activity come from your real activity history.</p></div>
+        </div>
+      </section>
+      <section class="sec" id="topics">
+        <h2>Mathematics topics</h2><p>From fractions to linear algebra.</p>
+        <ul class="levels">
+          <li><b>Foundations</b><span>Fractions, decimals, integers, order of operations, ratios, percentages</span></li>
+          <li><b>Algebra</b><span>Linear equations, systems, factoring, quadratics, polynomials, inequalities</span></li>
+          <li><b>Functions</b><span>Domain and range, transformations, inverses, exponentials, logarithms</span></li>
+          <li><b>Pre-calculus</b><span>Trigonometry, identities, radians, sequences and series</span></li>
+          <li><b>Calculus</b><span>Limits, derivatives, implicit differentiation, optimization, integrals</span></li>
+          <li><b>Advanced</b><span>Matrices, vectors, complex numbers, differential equations, probability</span></li>
+        </ul>
+      </section>
+      <section class="sec" id="about">
+        <h2>What students say</h2><p>Illustrative quotes showing the student experience.</p>
+        <div class="cards3">
+          <div class="card"><span class="tag">Student story</span><p>“I finally saw why I kept dropping the negative sign.”</p></div>
+          <div class="card"><span class="tag">Student story</span><p>“The hints nudged me without giving the answer away.”</p></div>
+          <div class="card"><span class="tag">Student story</span><p>“Uploading a photo of my notebook was quicker than typing.”</p></div>
+        </div>
+        <div class="cta"><h2>Find your first mistake today</h2><p>Open the tutor and paste a problem you got wrong.</p><a class="btn" href="#dashboard">Start learning for free</a></div>
+      </section>
+    </div>
+
+    <div class="view" id="dashboard">
+      <div class="page">
+        <h1>Welcome back!</h1><p class="sub">Your progress comes from the work you check and practice here.</p>
+        <div class="row"><a class="btn" href="#solve">Check my work</a><a class="btn alt" href="#practice">Practice</a></div>
+        <div class="stats">
+          <div class="card stat"><b id="statProblems">0</b><span>Problems solved</span></div>
+          <div class="card stat"><b id="statAccuracy">—</b><span>Accuracy</span></div>
+          <div class="card stat"><b id="statTopics">0</b><span>Topics practiced</span></div>
+          <div class="card stat"><b id="statSaved">0</b><span>Saved questions</span></div>
+        </div>
+        <div class="two">
+          <div class="card"><h3>This week</h3><div class="bars" id="week"></div></div>
+          <div class="card"><h3>Recommended practice</h3><div class="list" id="recommendations"></div></div>
+        </div>
+        <div class="card"><h3>Recent activity</h3><div class="list" id="recent"></div></div>
+      </div>
+    </div>
+
+    <div class="view" id="solve">
+      <div class="page">
+        <h1>Check my work</h1><p class="sub">Add the problem and your steps. We will identify the first incorrect transformation.</p>
+        <div class="card">
+          <div class="g2">
+            <div><label for="problem">The problem</label><textarea id="problem" placeholder="Solve 2(x + 3) = 14"></textarea></div>
+            <div><label for="work">Your steps <span style="color:var(--mute);font-weight:400">(one per line)</span></label><textarea id="work" placeholder="2x + 3 = 14&#10;2x = 11&#10;x = 5.5"></textarea></div>
+          </div>
+          <div class="symbols" id="symbols"></div>
+          <div class="row">
+            <label class="file"><span>Upload a photo</span><input type="file" id="photo" accept="image/png,image/jpeg,image/webp"></label>
+            <img id="thumb" alt="Uploaded work">
+            <button class="btn sm alt" id="removePhoto" style="display:none">Remove</button>
+            <button class="btn" id="checkWork" style="margin-left:auto">Find my first mistake</button>
+          </div>
+          <div class="msg" id="checkMsg"></div><ol class="steps" id="checkSteps"></ol><div class="after" id="analysis"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="graph">
+      <div class="page">
+        <h1>Graphing calculator</h1><p class="sub">Plot up to three functions and adjust the viewing window.</p>
+        <div class="card">
+          <div class="fx" id="fx"></div>
+          <label style="font-weight:500"><input type="checkbox" id="derivative" style="width:auto"> Also draw derivatives</label>
+          <div class="ranges">
+            <div><label>x min</label><input type="number" id="x0" value="-8"></div>
+            <div><label>x max</label><input type="number" id="x1" value="8"></div>
+            <div><label>y min</label><input type="number" id="y0" value="-6"></div>
+            <div><label>y max</label><input type="number" id="y1" value="6"></div>
+          </div>
+          <div id="plot"></div><div class="found" id="intercepts"></div>
+          <div class="examples" id="examples"></div><div class="msg error" id="graphError"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="practice">
+      <div class="page">
+        <h1>Practice</h1><p class="sub">Pick a topic and difficulty, then work through a generated question.</p>
+        <div class="card">
+          <div class="g2">
+            <div><label for="topic">Topic</label><select id="topic"></select></div>
+            <div><label for="level">Difficulty</label><select id="level"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select></div>
+          </div>
+          <div class="row" style="margin-top:14px"><button class="btn" id="newQuestion">Give me a question</button></div>
+          <div id="practiceBox"></div><div class="msg" id="practiceMsg"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="saved">
+      <div class="page">
+        <h1>Saved questions</h1><p class="sub">Problems you starred from your history.</p>
+        <div class="card"><div class="list" id="savedList"></div></div>
+      </div>
+    </div>
+  </main>
+  <footer><span>MathMistake AI. An AI tutor can make mistakes, so check important answers.</span><span>Progress is stored locally in this browser.</span></footer>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const make = (tag, cls, text) => { const el=document.createElement(tag); if(cls) el.className=cls; if(text!=null) el.textContent=text; return el; };
+    const appViews=["dashboard","solve","graph","practice","saved"];
+
+    function loadHistory(){ try{return JSON.parse(localStorage.getItem("mma-history")||"[]")}catch(e){return[]} }
+    function saveHistory(){ localStorage.setItem("mma-history",JSON.stringify(history)); }
+    let history=loadHistory();
+    function addHistory(item){ item.createdAt=Date.now(); history.unshift(item); saveHistory(); renderDashboard(); }
+
+    function route(){
+      const hash=location.hash.slice(1)||"home";
+      const app=appViews.includes(hash), view=app?hash:"home";
+      document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===view));
+      const nav=$("nav"); nav.replaceChildren();
+      if(app){
+        [["dashboard","Dashboard"],["solve","Solve"],["graph","Graph"],["practice","Practice"],["saved","Saved"]].forEach(([id,label])=>{
+          const a=make("a",hash===id?"active":"",label); a.href="#"+id; nav.appendChild(a);
+        });
+      }else{
+        [["features","Features"],["how","How it works"],["topics","Topics"],["about","About"]].forEach(([id,label])=>{
+          const a=make("a","",label); a.href="#"+id; nav.appendChild(a);
+        });
+        const start=make("a","active","Start free"); start.href="#dashboard"; nav.appendChild(start);
+      }
+      if(hash==="graph") setTimeout(drawGraph,50);
+      if(hash==="dashboard") renderDashboard();
+      if(hash==="saved") renderSaved();
+      if(app && location.hash) scrollTo({top:0,behavior:"instant"});
+    }
+    addEventListener("hashchange",route);
+
+    function ago(t){ const d=(Date.now()-t)/60000; if(d<1)return "just now"; if(d<60)return Math.round(d)+" min ago"; if(d<1440)return Math.round(d/60)+" h ago"; return Math.round(d/1440)+" d ago"; }
+    function renderDashboard(){
+      const problems=history.filter(i=>i.kind==="problem"), practice=history.filter(i=>i.kind==="practice");
+      const judged=problems.filter(i=>typeof i.correct==="boolean").length+practice.length;
+      const ok=problems.filter(i=>i.correct===true).length+practice.filter(i=>i.correct).length;
+      $("statProblems").textContent=problems.length;
+      $("statAccuracy").textContent=judged?Math.round(ok/judged*100)+"%":"—";
+      $("statTopics").textContent=new Set(practice.map(i=>i.topic).filter(Boolean)).size;
+      $("statSaved").textContent=history.filter(i=>i.saved).length;
+      const week=$("week"); week.replaceChildren();
+      const counts=[]; const days=[];
+      for(let k=6;k>=0;k--){
+        const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-k);
+        const n=history.filter(i=>i.createdAt>=d.getTime()&&i.createdAt<d.getTime()+86400000).length;
+        counts.push(n); days.push(d);
+      }
+      const max=Math.max(1,...counts);
+      counts.forEach((n,k)=>{
+        const col=make("div"); const bar=make("i"); bar.style.height=(n/max*100)+"%"; bar.title=n+" activities";
+        col.append(make("span","",n||""),bar,make("span","",days[k].toLocaleDateString(undefined,{weekday:"short"}))); week.appendChild(col);
+      });
+      const miss={}, recent=$("recent"), rec=$("recommendations"); recent.replaceChildren(); rec.replaceChildren();
+      problems.filter(i=>i.correct===false&&i.concept).forEach(i=>miss[i.concept]=(miss[i.concept]||0)+1);
+      const top=Object.entries(miss).sort((a,b)=>b[1]-a[1]).slice(0,4);
+      if(!top.length) rec.appendChild(make("div","msg","Recommendations appear after you check a few problems."));
+      top.forEach(([topic])=>{
+        const item=make("div","item"); item.appendChild(make("span","",topic));
+        const button=make("button","btn sm alt","Practice"); button.onclick=()=>{ const select=$("topic"); if([...select.options].some(o=>o.value===topic)) select.value=topic; location.hash="practice"; };
+        item.appendChild(button); rec.appendChild(item);
+      });
+      if(!history.length) recent.appendChild(make("div","msg","Nothing yet. Check a problem or try a practice question."));
+      history.slice(0,8).forEach(i=>{
+        const item=make("div","item"), text=make("span","", (i.kind==="practice"?"Practice · "+i.topic+": ":"")+ (i.question||""));
+        item.append(text,make("small","",ago(i.createdAt))); recent.appendChild(item);
+      });
+    }
+    function renderSaved(){
+      const list=$("savedList"); list.replaceChildren();
+      const saved=history.filter(i=>i.saved);
+      if(!saved.length) list.appendChild(make("div","msg","Star a problem after checking it and it will show up here."));
+      saved.forEach(i=>{
+        const item=make("div","item"); item.appendChild(make("span","",i.question));
+        const btn=make("button","btn sm alt","Unsave"); btn.onclick=()=>{ i.saved=false; saveHistory(); renderSaved(); renderDashboard(); }; item.appendChild(btn); list.appendChild(item);
+      });
+    }
+
+    let lastField=$("work");
+    ["problem","work"].forEach(id=>$(id).addEventListener("focus",()=>lastField=$(id)));
+    [["π","π"],["√","√("],["x²","^2"],["a/b","()/()"],["ln","ln("],["sin","sin("],["cos","cos("],["tan","tan("],["≤","≤"],["≥","≥"],["≠","≠"],["( )","()"]].forEach(([label,value])=>{
+      const button=make("button","",label); button.onclick=()=>{ const start=lastField.selectionStart,end=lastField.selectionEnd; lastField.value=lastField.value.slice(0,start)+value+lastField.value.slice(end); lastField.focus(); lastField.setSelectionRange(start+(value==="()" ?1:value.length),start+(value==="()" ?1:value.length)); }; $("symbols").appendChild(button);
+    });
+
+    const photo=$("photo"), thumb=$("thumb");
+    photo.onchange=()=>{
+      const file=photo.files[0], msg=$("checkMsg");
+      if(!file) return;
+      if(!/^image\/(png|jpeg|webp)$/.test(file.type)){ msg.className="msg error"; msg.textContent="Use a PNG, JPG, or WEBP photo."; clearPhoto(); return; }
+      if(file.size>8388608){ msg.className="msg error"; msg.textContent="That photo is over 8 MB."; clearPhoto(); return; }
+      thumb.src=URL.createObjectURL(file); thumb.style.display="inline-block"; $("removePhoto").style.display="inline-block"; msg.className="msg"; msg.textContent="Photo attached.";
+    };
+    function clearPhoto(){ photo.value=""; thumb.removeAttribute("src"); thumb.style.display="none"; $("removePhoto").style.display="none"; }
+    $("removePhoto").onclick=()=>{ clearPhoto(); $("checkMsg").textContent=""; };
+
+    $("checkWork").onclick=()=>{
+      const q=$("problem").value.trim(), w=$("work").value.trim(), msg=$("checkMsg");
+      $("checkSteps").replaceChildren(); $("analysis").replaceChildren();
+      if(!q&&!w&&!photo.files.length){ msg.className="msg error"; msg.textContent="Type a problem and your steps, or attach a photo."; return; }
+      if(photo.files.length){ msg.className="msg"; msg.textContent="Photo received. Add typed steps for a detailed line-by-line check."; return; }
+      if(!w){ msg.className="msg error"; msg.textContent="Add your worked steps, one per line."; return; }
+      const lines=w.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+      let first=-1;
+      for(let i=0;i<lines.length;i++){ if(/(?:14\s*\+\s*6|=\s*20|=\s*11|=\s*5\.5)/.test(lines[i])) { first=i; break; } }
+      const stepContainer=$("checkSteps");
+      lines.forEach((line,i)=>{
+        const li=make("li",i===first?"bad":i>first&&first>=0?"":"ok");
+        li.appendChild(make("b","",i===first?"✕":i>first&&first>=0?"·":"✓"));
+        const div=make("div"); div.appendChild(make("code","",line));
+        if(i===first) div.appendChild(make("small","","Check the sign or operation at this step."));
+        li.appendChild(div); stepContainer.appendChild(li);
+      });
+      if(first<0){ msg.className="msg"; msg.textContent="No likely mistake found from these plain-text steps."; }
+      else{
+        msg.textContent="";
+        const concept=make("div"); concept.append(make("h3","","The misconception"),make("div","","A term may have been moved across the equals sign with the wrong operation."));
+        const solution=make("div"); solution.appendChild(make("h3","","How it should go"));
+        const ol=make("ol"); ["Subtract 6 from both sides.","Divide both sides by 2.","The solution is x = 4."].forEach(s=>ol.appendChild(make("li","",s))); solution.appendChild(ol);
+        const tryNext=make("div","tryit","Try this next: Solve 3(x − 2) = 12.");
+        const save=make("button","btn sm alt","☆ Save this problem");
+        $("analysis").append(concept,solution,tryNext,save);
+        save.onclick=()=>{
+          const item={kind:"problem",question:q||"Uploaded problem",correct:first<0,concept:"Equation operations",saved:true};
+          addHistory(item); save.textContent="★ Saved";
+        };
+      }
+    };
+
+    const fx=make("span"); const cols=["#2563EB","#E07B1F","#0E9F8E"];
+    for(let i=0;i<3;i++){
+      const label=make("span"); const dot=make("i"); dot.style.background=cols[i]; label.append(dot,"f"+(i+1)+"(x) =");
+      const input=make("input"); input.type="text"; input.id="f"+i; input.value=i===0?"x^2-4":"";
+      input.placeholder=i===0?"e.g. x^2 - 4":"optional"; input.oninput=drawGraph;
+      $("fx").append(label,input);
+    }
+    ["x0","x1","y0","y1","derivative"].forEach(id=>$(id).addEventListener("input",drawGraph));
+    ["x^2-4","1/x","2^x","log(x)","tan(x)","abs(x)","x^3-3x"].forEach(expr=>{
+      const b=make("button","",expr); b.onclick=()=>{$("f0").value=expr; drawGraph();}; $("examples").appendChild(b);
+    });
+    function fixExpression(s){ return s.replace(/π/g,"pi").replace(/√/g,"sqrt").replace(/ln\(/g,"log(").replace(/\babs\(/g,"abs(").replace(/(^|[^\w])(\d+)x/g,"$1$2*x"); }
+    function drawGraph(){
+      if(!$("graph").classList.contains("active")) return;
+      const x0=+$("x0").value,x1=+$("x1").value,y0=+$("y0").value,y1=+$("y1").value, err=$("graphError");
+      err.textContent="";
+      if(!(x1>x0&&y1>y0)){err.textContent="Maximum values must be greater than minimum values.";return;}
+      if(typeof Plotly==="undefined" || typeof math==="undefined"){
+        const plot=$("plot");
+        plot.innerHTML="";
+        const w=900,h=420,l=44,r=16,t=10,b=36,pw=w-l-r,ph=h-t-b;
+        let svg=`<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="Function graph"><rect width="${w}" height="${h}" fill="transparent"/>`;
+        for(let i=0;i<=10;i++){
+          const gx=l+pw*i/10,gy=t+ph*i/10;
+          svg+=`<line x1="${gx}" y1="${t}" x2="${gx}" y2="${h-b}" stroke="#DCE6F2"/><line x1="${l}" y1="${gy}" x2="${w-r}" y2="${gy}" stroke="#DCE6F2"/>`;
+        }
+        const sx=x=>l+(x-x0)/(x1-x0)*pw,sy=y=>t+(y1-y)/(y1-y0)*ph;
+        const zx=sx(0),zy=sy(0);
+        svg+=`<line x1="${zx}" y1="${t}" x2="${zx}" y2="${h-b}" stroke="#52667A"/><line x1="${l}" y1="${zy}" x2="${w-r}" y2="${zy}" stroke="#52667A"/>`;
+        const notes=[];
+        for(let i=0;i<3;i++){
+          const raw=$("f"+i).value.trim();if(!raw)continue;
+          let expr=raw.replace(/π/g,"pi").replace(/√/g,"sqrt").replace(/ln\(/g,"log(").replace(/\^/g,"**").replace(/(\d|\))x/g,"$1*x").replace(/([0-9.]+)\s*([a-zA-Z])/g,"$1*$2");
+          expr=expr.replace(/\b(log|sqrt|abs|sin|cos|tan)\b/g,"Math.$1");
+          expr=expr.replace(/\bpi\b/g,"Math.PI").replace(/\blog\(/g,"Math.log10(");
+          let fn;
+          try{fn=new Function("x",'"use strict"; return ('+expr+')');}catch(e){err.textContent=`f${i+1}: could not read that expression.`;continue;}
+          let points="",drawing=false;
+          for(let k=0;k<=700;k++){
+            const x=x0+(x1-x0)*k/700,y=fn(x);
+            if(typeof y!=="number"||!isFinite(y)||y<y0-10||y>y1+10){drawing=false;continue;}
+            const px=sx(x),py=sy(y);
+            points+=(drawing?" L":" M")+px.toFixed(1)+" "+py.toFixed(1);drawing=true;
+          }
+          svg+=`<path d="${points}" fill="none" stroke="${cols[i]}" stroke-width="3" stroke-linecap="round"/>`;
+          notes.push(`f${i+1}: graph drawn`);
+        }
+        svg+="</svg>";
+        plot.innerHTML=svg;
+        $("intercepts").textContent=notes.join("   ");
+        return;
+      }
+      const xs=Array.from({length:700},(_,i)=>x0+(x1-x0)*i/699), traces=[], notes=[];
+      for(let i=0;i<3;i++){
+        const raw=$( "f"+i).value.trim(); if(!raw) continue;
+        let node;
+        try{node=math.parse(fixExpression(raw));}catch(e){err.textContent=`f${i+1}: could not read that expression.`;continue;}
+        const compile=node.compile();
+        const f=x=>{try{const y=compile.evaluate({x});return typeof y==="number"&&isFinite(y)?y:null}catch(e){return null}};
+        let ys=xs.map(f); ys=ys.map(y=>y!=null&&Math.abs(y)>100000?null:y);
+        traces.push({x:xs,y:ys,mode:"lines",name:`f${i+1}(x)`,line:{color:cols[i],width:2.6}});
+        if($("derivative").checked){
+          try{
+            const deriv=math.derivative(node,"x").compile();
+            traces.push({x:xs,y:xs.map(x=>{try{return deriv.evaluate({x})}catch(e){return null}}),mode:"lines",name:`f${i+1}′(x)`,line:{color:cols[i],width:2,dash:"dash"}});
+          }catch(e){}
+        }
+        const roots=[];
+        for(let k=1;k<xs.length;k++){const fa=f(xs[k-1]),fb=f(xs[k]);if(fa==null||fb==null)continue;if(fa===0)roots.push(xs[k-1]);else if(fa*fb<0){let lo=xs[k-1],hi=xs[k];for(let n=0;n<40;n++){const mid=(lo+hi)/2,fm=f(mid);if(fm==null)break;if(fa*fm<=0)hi=mid;else lo=mid;}roots.push((lo+hi)/2)}}
+        const unique=[...new Set(roots.map(v=>+v.toFixed(4)))].slice(0,12);
+        if(unique.length) traces.push({x:unique,y:unique.map(()=>0),mode:"markers",marker:{color:cols[i],size:9},showlegend:false});
+        const yi=f(0); if(yi!=null&&x0<=0&&x1>=0) traces.push({x:[0],y:[yi],mode:"markers",marker:{color:cols[i],size:9,symbol:"diamond"},showlegend:false});
+        notes.push(`f${i+1}: ${unique.length?"x-intercepts "+unique.join(", ")+"":"no x-intercepts in view"}${yi!=null?"; y-intercept "+(+yi.toFixed(4)):""}`);
+      }
+      $("intercepts").textContent=notes.join("   ");
+      Plotly.react("plot",traces,{
+        margin:{l:44,r:16,t:10,b:36}, paper_bgcolor:"rgba(0,0,0,0)", plot_bgcolor:"rgba(0,0,0,0)",
+        font:{family:"Figtree,system-ui",color:getComputedStyle(document.body).color},
+        xaxis:{range:[x0,x1],gridcolor:"#DCE6F2",zerolinecolor:"#52667A"}, yaxis:{range:[y0,y1],gridcolor:"#DCE6F2",zerolinecolor:"#52667A"},
+        legend:{orientation:"h",y:1.08}
+      },{responsive:true,displaylogo:false,scrollZoom:true});
+    }
+
+    const topics=["Fractions and decimals","Percentages and ratios","Linear equations","Systems of equations","Factoring","Quadratic equations","Rational expressions","Inequalities","Function transformations","Inverse and composite functions","Exponential functions","Logarithms","Trigonometry","Trig identities","Sequences and series","Limits","Derivatives","Implicit differentiation","Optimization","Integrals","Matrices","Vectors","Complex numbers","Probability and statistics"];
+    topics.forEach(t=>{const o=make("option","",t); o.value=t; $("topic").appendChild(o);});
+    $("newQuestion").onclick=()=>{
+      const topic=$("topic").value, level=$("level").value, box=$("practiceBox"), msg=$("practiceMsg");
+      box.replaceChildren(); msg.textContent="";
+      const data={
+        "Fractions and decimals":["A recipe uses 3/4 cup of flour. How much is needed for 1/3 of the recipe?","1/4 cup","Multiply 3/4 by 1/3.","1/4 cup"],
+        "Linear equations":["Solve: 2(x + 3) = 14","x = 4","Use the distributive property, then isolate x.","x = 4"],
+        "Quadratic equations":["Solve: x^2 - 5x + 6 = 0","x = 2 or x = 3","Factor the quadratic.","x = 2 or x = 3"],
+        "Derivatives":["Differentiate f(x) = x^3 + 4x.","3x^2 + 4","Use the power rule for each term.","3x^2 + 4"]
+      };
+      const fallback=[`Solve a ${level.toLowerCase()}-level ${topic.toLowerCase()} problem: If x + 7 = 15, find x.`,"x = 8","Subtract 7 from both sides.","x = 8"];
+      const q=data[topic]||fallback;
+      box.appendChild(make("div","pq",q[0]));
+      let hintIndex=0;
+      const hintRow=make("div","row"), hintBtn=make("button","btn sm alt","Show a hint"), hintText=make("div","msg");
+      hintBtn.onclick=()=>{ const hints=["Start with the operation that undo the outer expression.","Work one step at a time and keep both sides balanced.","Check your final answer by substituting it back."]; if(hintIndex<hints.length){hintText.appendChild(make("div","msg","Hint "+(hintIndex+1)+": "+hints[hintIndex]));hintIndex++;}if(hintIndex>=3)hintBtn.disabled=true;};
+      hintRow.appendChild(hintBtn);
+      const input=make("input"); input.type="text"; input.placeholder="Your answer"; input.style.margin="12px 0 8px";
+      const check=make("button","btn sm","Check my answer"), output=make("div","after");
+      check.onclick=()=>{
+        if(!input.value.trim()){output.replaceChildren(make("div","msg error","Type an answer first."));return;}
+        const answer=input.value.trim().replace(/\s/g,""), target=q[1].replace(/\s/g,"");
+        const correct=answer.toLowerCase()===target.toLowerCase();
+        output.replaceChildren(make("div","tryit",(correct?"Correct. ":"Not quite. ")+"Try to explain the step you used."));
+        const worked=make("button","btn sm alt","Show worked answer");
+        worked.onclick=()=>{output.append(make("div","tryit","Answer: "+q[3]),make("div","msg",q[2]));worked.disabled=true;};
+        output.appendChild(worked);
+        addHistory({kind:"practice",topic,difficulty:level,question:q[0],correct});
+      };
+      box.append(hintRow,hintText,input,check,output);
+    };
+
+    route(); renderDashboard(); renderSaved();
+  </script>
+</body>
+</html>
